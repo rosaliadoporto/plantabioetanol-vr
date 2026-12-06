@@ -8,13 +8,6 @@ Recorrido de realidad virtual por una planta de bioetanol en tres zonas, hecho c
 
 Contraseña del reto: `BIETANOL2026` (se cambia en la línea `const CONTRASENA` de `index.html`).
 
-## Publicarlo en GitHub Pages
-
-1. En GitHub, crea un repositorio **público** (por ejemplo `planta-bioetanol-vr`).
-2. Pulsa **Add file → Upload files** y arrastra el contenido de esta carpeta: `index.html`, `aframe.min.js`, `README.md` y la carpeta `img`.
-3. Ve a **Settings → Pages**. En *Source* elige **Deploy from a branch**, rama **main** y carpeta **/ (root)**. Guarda.
-4. En uno o dos minutos tendrás el enlace: `https://TU-USUARIO.github.io/planta-bioetanol-vr/`
-
 ## Usarlo en las Meta Quest
 
 Abre el enlace en el navegador de las gafas y pulsa el botón de gafas VR (abajo a la derecha). Apunta con el mando y pulsa el gatillo para seleccionar:
