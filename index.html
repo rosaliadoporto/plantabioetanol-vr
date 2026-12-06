@@ -46,10 +46,13 @@
 <script>
 /* =========================================================
    CONTENIDO DEL RETO (se puede editar aquí)
-   u, v = posición en la imagen panorámica (0 a 1, de izquierda
-   a derecha y de arriba abajo)
+   - u, v: posición en la panorámica (0 a 1, de izquierda a
+     derecha y de arriba abajo).
+   - imagen / video: archivo de la carpeta media (opcional).
+     Las imágenes y vídeos deben ser horizontales 16:9.
    ========================================================= */
 const CONTRASENA = 'BIETANOL2026';
+const ESPERA_FALLO = 15; // segundos de espera tras una respuesta incorrecta
 
 const ZONAS = {
   zona1: {
@@ -58,15 +61,16 @@ const ZONAS = {
     vistaInicial: 0.45,
     hotspots: [
       { tipo: 'info', u: 0.186, v: 0.53, titulo: 'Recepción del grano',
-        texto: 'Los camiones descargan el maíz o el trigo en la tolva de recepción. Cintas transportadoras y elevadores llevan el grano a los silos, donde se almacena hasta su molienda. El grano aporta el almidón, que es la materia prima del bioetanol.' },
+        texto: 'Los camiones descargan maíz o trigo, que se guarda en los silos. Su almidón es la materia prima del bioetanol.',
+        imagen: 'media/esquema-proceso.jpg' },
       { tipo: 'info', u: 0.555, v: 0.372, titulo: 'Almacenamiento de etanol',
-        texto: 'El bioetanol terminado (más del 99,5 % de pureza) se guarda en estos tanques antes de enviarlo a las refinerías, donde se mezcla con gasolina. El muro de hormigón que los rodea es un cubeto: si hubiera una fuga, retendría el líquido y evitaría que contaminase el suelo y las aguas.' },
+        texto: 'Aquí se guarda el bioetanol final. El muro de hormigón (cubeto) retiene el líquido si hay una fuga.' },
       { tipo: 'info', u: 0.733, v: 0.35, titulo: 'Torre de refrigeración',
-        texto: 'Muchos equipos necesitan refrigeración, como los condensadores de la destilación o los fermentadores. El agua caliente se enfría aquí por evaporación. El penacho blanco es vapor de agua, no humo.' },
+        texto: 'Enfría el agua de los equipos por evaporación. Lo blanco es vapor de agua, no humo.' },
       { tipo: 'info', u: 0.815, v: 0.44, titulo: 'Recuperación de CO₂',
-        texto: 'La fermentación libera casi tanto CO₂ como etanol (en masa). Esta unidad captura el CO₂, lo purifica y lo licúa para venderlo, por ejemplo para bebidas carbonatadas o la industria alimentaria, en lugar de emitirlo a la atmósfera.' },
+        texto: 'Captura el CO₂ de la fermentación y lo licúa para venderlo, en lugar de emitirlo a la atmósfera.' },
       { tipo: 'info', u: 0.933, v: 0.53, titulo: 'Depuración de aguas',
-        texto: 'Las vinazas y las aguas de proceso tienen mucha carga orgánica (DQO alta). Antes de verterlas o reutilizarlas se tratan en esta depuradora, normalmente con un tratamiento biológico. Reutilizar el agua reduce el consumo de la planta.' },
+        texto: 'Trata las vinazas y las aguas de proceso, con mucha materia orgánica, antes de verterlas o reutilizarlas.' },
       { tipo: 'nav', u: 0.414, v: 0.49, titulo: 'Entrar a la nave de proceso', destino: 'zona2' }
     ]
   },
@@ -76,14 +80,14 @@ const ZONAS = {
     vistaInicial: 0.5,
     hotspots: [
       { tipo: 'info', u: 0.457, v: 0.383, titulo: 'Molienda',
-        texto: 'El grano que llega de los silos se muele para dejar expuesto el almidón. La harina se mezcla con agua para formar una papilla que pasa a la etapa de cocción.' },
+        texto: 'El grano se muele y se mezcla con agua para formar una papilla.' },
       { tipo: 'info', u: 0.871, v: 0.541, titulo: 'Licuefacción y sacarificación',
-        texto: 'La papilla se calienta a unos 85-90 °C y se le añaden enzimas (alfa-amilasas) que rompen el almidón en cadenas más cortas. Después, otras enzimas (glucoamilasas) lo convierten en glucosa, el azúcar que fermentarán las levaduras. Intercambiadores de calor como este recuperan energía entre corrientes calientes y frías.' },
+        texto: 'Con calor y enzimas, el almidón se rompe hasta convertirse en glucosa.' },
       { tipo: 'info', u: 0.101, v: 0.417, titulo: 'Tanques de fermentación',
-        texto: 'Las levaduras (Saccharomyces cerevisiae) convierten la glucosa en etanol y CO₂ a unos 30-35 °C durante 48-72 horas. El resultado es la «cerveza» de fermentación, con un 10-15 % de etanol.' },
+        texto: 'Las levaduras convierten la glucosa en etanol y CO₂ en 2-3 días.',
+        video: 'media/fermentacion.mp4' },
       { tipo: 'info', u: 0.657, v: 0.338, titulo: 'Columnas de destilación',
-        texto: 'El etanol se separa del agua aprovechando que hierve antes (78 °C frente a 100 °C). En estas columnas se llega a un 95 % de etanol aproximadamente: a partir de ahí, etanol y agua forman un azeótropo y no se pueden separar más por destilación simple.',
-        secreto: 'CONTRASEÑA DEL PANEL DE CONTROL: ' + CONTRASENA },
+        texto: 'El etanol hierve antes que el agua (78 °C). Se llega al 95 %: más no, porque etanol y agua forman un azeótropo.' },
       { tipo: 'nav', u: 0.462, v: 0.586, titulo: 'Salir al exterior', destino: 'zona1' },
       { tipo: 'nav', u: 0.935, v: 0.63, titulo: 'Ir a deshidratación y control', destino: 'zona3' }
     ]
@@ -93,23 +97,41 @@ const ZONAS = {
     img: '#img-zona3',
     vistaInicial: 0.5,
     hotspots: [
-      { tipo: 'candado', u: 0.113, v: 0.327, titulo: 'Sala de control' },
+      { tipo: 'reto', u: 0.113, v: 0.327, titulo: 'Terminal de la sala de control' },
       { tipo: 'info', u: 0.13, v: 0.586, titulo: 'Laboratorio de calidad',
-        texto: 'Aquí se analiza el producto: contenido de etanol y de agua, acidez, impurezas… El bioetanol que se mezcla con la gasolina debe cumplir la norma europea EN 15376.' },
-      { tipo: 'info', u: 0.29, v: 0.564, titulo: 'Centrífugas decantadoras',
-        texto: 'Los restos de la destilación (vinazas) se separan aquí en una fracción sólida y otra líquida. Parte del líquido vuelve al proceso y el resto va a la depuradora.' },
+        texto: 'Se analiza la pureza del bioetanol antes de venderlo.' },
+      { tipo: 'info', u: 0.29, v: 0.564, titulo: 'Centrífugas',
+        texto: 'Separan los restos de la destilación (vinazas) en una parte sólida y otra líquida.' },
       { tipo: 'info', u: 0.62, v: 0.372, titulo: 'Tamices moleculares',
-        texto: 'Para pasar del 95 % al 99,5 % de pureza se usan tamices moleculares: columnas rellenas de zeolitas con poros tan pequeños que atrapan las moléculas de agua pero dejan pasar las de etanol. Trabajan por parejas: mientras una deshidrata, la otra se regenera.' },
+        texto: 'Las zeolitas atrapan el agua que queda y el etanol llega al 99,5 %.',
+        imagen: 'media/tamices-moleculares.jpg' },
       { tipo: 'info', u: 0.829, v: 0.44, titulo: 'Secadero de DDGS',
-        texto: 'Los sólidos de las centrífugas se secan en este secadero rotativo. Se obtienen los DDGS (granos secos de destilería con solubles), un pienso para ganado rico en proteína. Así se aprovecha casi todo el grano: es un ejemplo de economía circular.' },
+        texto: 'Seca los sólidos para obtener DDGS, un pienso para ganado. Así se aprovecha casi todo el grano.' },
       { tipo: 'nav', u: 0.448, v: 0.502, titulo: 'Volver a fermentación y destilación', destino: 'zona2' }
     ]
   }
 };
 
+// Preguntas del reto: en cada intento sale una al azar. La primera opción es la correcta
+// (el orden se mezcla al mostrarlas).
+const PREGUNTAS = [
+  { p: '¿Qué convierte la glucosa en etanol y CO₂?',
+    o: ['Las levaduras', 'Las zeolitas', 'Las centrífugas', 'La torre de refrigeración'] },
+  { p: '¿Por qué la destilación no supera el 95 % de etanol?',
+    o: ['Porque etanol y agua forman un azeótropo', 'Porque el etanol se congela', 'Porque el agua hierve antes que el etanol', 'Porque las columnas son demasiado bajas'] },
+  { p: '¿Qué equipo lleva el etanol hasta el 99,5 %?',
+    o: ['Los tamices moleculares', 'Los tanques de fermentación', 'La torre de refrigeración', 'Los silos'] },
+  { p: '¿Qué subproducto se vende como pienso para ganado?',
+    o: ['Los DDGS', 'El CO₂', 'La glucosa', 'Las vinazas sin tratar'] },
+  { p: '¿En qué se transforma el almidón antes de fermentar?',
+    o: ['En glucosa', 'En etanol', 'En CO₂', 'En proteína'] },
+  { p: '¿Qué sale de la torre de refrigeración?',
+    o: ['Vapor de agua', 'Humo', 'CO₂', 'Etanol evaporado'] }
+];
+
 const INTRO = {
   titulo: 'Reto: la planta de bioetanol',
-  texto: 'Recorre las tres zonas de la planta y lee las etiquetas amarillas (i). En una de ellas está escondida la contraseña. Cuando la encuentres, ve a la sala de control (zona 3) y úsala para arrancar la planta.\n\nApunta con el mando y pulsa el gatillo para seleccionar. Las flechas verdes te llevan a otra zona.',
+  texto: 'Recorre las tres zonas y explora las etiquetas: algunas tienen imágenes y vídeos. En la sala de control (zona 3) os espera una pregunta sobre el proceso. Si acertáis, conseguiréis la contraseña para continuar.\n\nApunta con el mando y pulsa el gatillo. Las flechas verdes cambian de zona.',
   pie: 'Pulsa aquí para empezar'
 };
 
@@ -119,28 +141,36 @@ const INTRO = {
 const CENTRO = new THREE.Vector3(0, 1.6, 0);
 const R_HOTSPOT = 8;
 let zonaActual = null;
-let tecleado = '';
-let plantaArrancada = false;
+let retoSuperado = false;
+let bloqueadoHasta = 0;
+let ultimaPregunta = -1;
+let videoActivo = null;
 
-// Dirección en el espacio a partir de la posición (u, v) en la panorámica
 function direccion(u, v) {
   const phi = 2 * Math.PI * u, theta = Math.PI * v;
   return new THREE.Vector3(Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
 }
 
-// ---------- Texturas dibujadas con canvas (admiten tildes y ñ) ----------
-function textura(canvas) {
-  const t = new THREE.CanvasTexture(canvas);
+// ---------- Dibujo con canvas (admite tildes y ñ) ----------
+const FUENTE = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+function textura(fuente) {
+  const t = fuente instanceof HTMLVideoElement ? new THREE.VideoTexture(fuente)
+          : fuente instanceof HTMLCanvasElement ? new THREE.CanvasTexture(fuente)
+          : new THREE.Texture(fuente);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
+  t.needsUpdate = true;
   return t;
 }
-function planoCanvas(el, canvas, ancho, orden) {
-  const alto = ancho * canvas.height / canvas.width;
-  const mat = new THREE.MeshBasicMaterial({ map: textura(canvas), transparent: true, side: THREE.DoubleSide, depthTest: false });
+function plano(el, fuente, ancho, alto, orden) {
+  const mat = new THREE.MeshBasicMaterial({ map: textura(fuente), transparent: true, side: THREE.DoubleSide, depthTest: false });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), mat);
   mesh.renderOrder = orden || 10;
   el.setObject3D('mesh', mesh);
+}
+function planoCanvas(el, canvas, ancho, orden) {
+  const alto = ancho * canvas.height / canvas.width;
+  plano(el, canvas, ancho, alto, orden);
   return alto;
 }
 function rRect(ctx, x, y, w, h, r) {
@@ -162,12 +192,10 @@ function envolver(ctx, texto, anchoMax) {
   }
   return lineas;
 }
-const FUENTE = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-
 function canvasIcono(tipo, ok) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const ctx = c.getContext('2d');
-  const color = tipo === 'nav' ? '#1fae5b' : tipo === 'candado' ? (ok ? '#1fae5b' : '#d93a3a') : '#f5b400';
+  const color = tipo === 'nav' ? '#1fae5b' : tipo === 'reto' ? (ok ? '#1fae5b' : '#d93a3a') : '#f5b400';
   ctx.beginPath(); ctx.arc(128, 128, 118, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
   ctx.beginPath(); ctx.arc(128, 128, 104, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
   ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -176,12 +204,11 @@ function canvasIcono(tipo, ok) {
     ctx.fillText('i', 128, 136);
   } else if (tipo === 'nav') {
     ctx.beginPath(); ctx.moveTo(70, 128); ctx.lineTo(180, 128); ctx.moveTo(135, 80); ctx.lineTo(185, 128); ctx.lineTo(135, 176); ctx.stroke();
+  } else if (ok) {
+    ctx.beginPath(); ctx.moveTo(72, 132); ctx.lineTo(112, 172); ctx.lineTo(188, 92); ctx.stroke();
   } else {
-    if (ok) { ctx.beginPath(); ctx.moveTo(72, 132); ctx.lineTo(112, 172); ctx.lineTo(188, 92); ctx.stroke(); }
-    else {
-      rRect(ctx, 78, 118, 100, 78, 12); ctx.fill();
-      ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(128, 116, 32, Math.PI, 0); ctx.lineTo(160, 122); ctx.moveTo(96, 116); ctx.lineTo(96, 122); ctx.stroke();
-    }
+    rRect(ctx, 78, 118, 100, 78, 12); ctx.fill();
+    ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(128, 116, 32, Math.PI, 0); ctx.lineTo(160, 122); ctx.moveTo(96, 116); ctx.lineTo(96, 122); ctx.stroke();
   }
   return c;
 }
@@ -195,64 +222,43 @@ function canvasEtiqueta(texto) {
   ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(texto, 28, 40);
   return c;
 }
-function canvasPanel(titulo, texto, secreto, pie) {
-  const W = 1100, M = 56;
+// Panel de texto. opciones: { color, grande, pie }
+function canvasPanel(titulo, texto, op = {}) {
+  const W = 1100, M = 56, color = op.color || '#f5b400';
+  const tamTexto = op.grande ? 64 : 38, inter = op.grande ? 80 : 52;
   const c = document.createElement('canvas'); const ctx = c.getContext('2d');
-  ctx.font = `30px ${FUENTE}`; // medir
-  ctx.font = `36px ${FUENTE}`;
-  const lineas = envolver(ctx, texto || '', W - 2 * M);
-  ctx.font = `bold 40px ${FUENTE}`;
-  const lineasSec = secreto ? envolver(ctx, secreto, W - 2 * M - 40) : [];
-  const H = M + 64 + 24 + lineas.length * 50 + (secreto ? 40 + lineasSec.length * 54 + 30 : 0) + 30 + 50 + M / 2;
+  ctx.font = `${op.grande ? 'bold ' : ''}${tamTexto}px ${FUENTE}`;
+  const lineas = texto ? envolver(ctx, texto, W - 2 * M) : [];
+  const H = M + 64 + (lineas.length ? 24 + lineas.length * inter : 0) + (op.pie === null ? 0 : 30 + 40) + M / 2;
   c.width = W; c.height = H;
-  rRect(ctx, 0, 0, W, H, 36); ctx.fillStyle = 'rgba(18,22,28,0.92)'; ctx.fill();
-  ctx.lineWidth = 6; ctx.strokeStyle = '#f5b400'; rRect(ctx, 3, 3, W - 6, H - 6, 34); ctx.stroke();
+  rRect(ctx, 0, 0, W, H, 36); ctx.fillStyle = 'rgba(18,22,28,0.94)'; ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = color; rRect(ctx, 3, 3, W - 6, H - 6, 34); ctx.stroke();
   let y = M;
-  ctx.fillStyle = '#f5b400'; ctx.font = `bold 52px ${FUENTE}`; ctx.textBaseline = 'top';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = color; ctx.font = `bold 52px ${FUENTE}`;
   ctx.fillText(titulo, M, y); y += 64 + 24;
-  ctx.fillStyle = '#fff'; ctx.font = `36px ${FUENTE}`;
-  for (const l of lineas) { ctx.fillText(l, M, y); y += 50; }
-  if (secreto) {
+  ctx.fillStyle = '#fff'; ctx.font = `${op.grande ? 'bold ' : ''}${tamTexto}px ${FUENTE}`;
+  for (const l of lineas) { ctx.fillText(l, M, y); y += inter; }
+  if (op.pie !== null) {
     y += 20;
-    const h = lineasSec.length * 54 + 20;
-    rRect(ctx, M - 10, y - 10, W - 2 * M + 20, h, 16); ctx.fillStyle = '#d93a3a'; ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `bold 40px ${FUENTE}`;
-    for (const l of lineasSec) { ctx.fillText(l, M + 10, y); y += 54; }
-    y += 30;
+    ctx.fillStyle = '#9aa4b2'; ctx.font = `30px ${FUENTE}`;
+    ctx.fillText(op.pie || 'Pulsa sobre el panel para cerrarlo', M, y);
   }
-  y += 20;
-  ctx.fillStyle = '#9aa4b2'; ctx.font = `30px ${FUENTE}`;
-  ctx.fillText(pie || 'Pulsa sobre este panel para cerrarlo', M, y);
   return c;
 }
-function canvasTecla(txt, ancho, color) {
-  const c = document.createElement('canvas'); c.width = 128 * ancho; c.height = 128;
+function canvasBoton(texto, color) {
+  const c = document.createElement('canvas'); c.width = 1000; c.height = 112;
   const ctx = c.getContext('2d');
-  rRect(ctx, 6, 6, c.width - 12, 116, 22); ctx.fillStyle = color || '#2b3340'; ctx.fill();
-  ctx.lineWidth = 4; ctx.strokeStyle = '#5b6575'; ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `bold ${txt.length > 1 ? 44 : 64}px ${FUENTE}`;
-  ctx.fillText(txt, c.width / 2, 68);
-  return c;
-}
-function canvasPantalla(txt, estado) {
-  const c = document.createElement('canvas'); c.width = 1300; c.height = 260;
-  const ctx = c.getContext('2d');
-  rRect(ctx, 0, 0, 1300, 260, 30); ctx.fillStyle = 'rgba(18,22,28,0.95)'; ctx.fill();
-  ctx.lineWidth = 6; ctx.strokeStyle = estado === 'error' ? '#d93a3a' : estado === 'ok' ? '#1fae5b' : '#f5b400';
-  rRect(ctx, 3, 3, 1294, 254, 28); ctx.stroke();
-  ctx.fillStyle = '#f5b400'; ctx.font = `bold 44px ${FUENTE}`; ctx.textBaseline = 'top';
-  ctx.fillText('Panel de control · Contraseña para arrancar la planta', 40, 30);
-  rRect(ctx, 40, 110, 1220, 110, 16); ctx.fillStyle = '#0b0e12'; ctx.fill();
-  ctx.fillStyle = estado === 'error' ? '#ff6b6b' : '#fff'; ctx.font = `bold 64px ui-monospace, Menlo, Consolas, monospace`; ctx.textBaseline = 'middle';
-  ctx.fillText(estado === 'error' ? 'Contraseña incorrecta' : (txt || '_'), 70, 168);
+  rRect(ctx, 4, 4, 992, 104, 24); ctx.fillStyle = color || '#2b3340'; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#7a8596'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `600 42px ${FUENTE}`; ctx.textBaseline = 'middle';
+  ctx.fillText(texto, 40, 58);
   return c;
 }
 
-// ---------- Utilidades de posición ----------
+// ---------- Posición ----------
 function colocarMirandoAlCentro(el, dir, distancia) {
-  const p = CENTRO.clone().add(dir.clone().multiplyScalar(distancia));
-  el.object3D.position.copy(p);
+  el.object3D.position.copy(CENTRO.clone().add(dir.clone().multiplyScalar(distancia)));
   el.object3D.lookAt(CENTRO);
 }
 function dirMirada() {
@@ -265,77 +271,104 @@ function orientarVista(u) {
   const d = direccion(u, 0.5), f = dirMirada();
   rig.rotation.y += Math.atan2(d.x, d.z) - Math.atan2(f.x, f.z);
 }
-function efectoHover(el) {
-  el.addEventListener('mouseenter', () => el.object3D.scale.setScalar(1.15));
+function hover(el, escala) {
+  el.addEventListener('mouseenter', () => el.object3D.scale.setScalar(escala || 1.15));
   el.addEventListener('mouseleave', () => el.object3D.scale.setScalar(1));
+}
+function hijo(padre, clicable) {
+  const el = document.createElement('a-entity');
+  if (clicable) el.classList.add('clickable');
+  padre.appendChild(el);
+  return el;
 }
 
 // ---------- Paneles ----------
 function cerrarPaneles() {
+  if (videoActivo) { videoActivo.pause(); videoActivo.removeAttribute('src'); videoActivo.load(); videoActivo = null; }
   const p = document.getElementById('paneles');
   while (p.firstChild) p.removeChild(p.firstChild);
 }
-function mostrarPanel(dir, titulo, texto, secreto, pie) {
+// Panel con texto y, opcionalmente, imagen o vídeo debajo
+function mostrarPanel(dir, titulo, texto, op = {}) {
   cerrarPaneles();
-  const el = document.createElement('a-entity');
-  el.classList.add('clickable');
-  document.getElementById('paneles').appendChild(el);
-  el.addEventListener('loaded', () => {
-    planoCanvas(el, canvasPanel(titulo, texto, secreto, pie), 2.2, 20);
-    colocarMirandoAlCentro(el, dir, 3);
-  });
-  el.addEventListener('click', (e) => { e.stopPropagation(); cerrarPaneles(); });
+  const cont = hijo(document.getElementById('paneles'));
+  const lienzo = canvasPanel(titulo, texto, { color: op.color, grande: op.grande, pie: op.pie });
+  const ANCHO = 2.2, altoTexto = ANCHO * lienzo.height / lienzo.width;
+  const hayMedia = op.imagen || op.video;
+  const ANCHO_MEDIA = 2.0, altoMedia = hayMedia ? ANCHO_MEDIA * 9 / 16 : 0, HUECO = hayMedia ? 0.08 : 0;
+  const total = altoTexto + HUECO + altoMedia;
+
+  const txt = hijo(cont, true);
+  txt.addEventListener('loaded', () => { planoCanvas(txt, lienzo, ANCHO, 20); txt.object3D.position.set(0, total / 2 - altoTexto / 2, 0); });
+  txt.addEventListener('click', (e) => { e.stopPropagation(); cerrarPaneles(); });
+
+  if (hayMedia) {
+    const med = hijo(cont, true);
+    med.addEventListener('loaded', () => {
+      med.object3D.position.set(0, -total / 2 + altoMedia / 2, 0);
+      if (op.video) {
+        const v = document.createElement('video');
+        v.src = op.video; v.muted = true; v.loop = true; v.playsInline = true; v.crossOrigin = 'anonymous';
+        v.setAttribute('playsinline', ''); videoActivo = v;
+        plano(med, v, ANCHO_MEDIA, altoMedia, 20);
+        v.play().catch(() => {});
+      } else {
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.onload = () => plano(med, img, ANCHO_MEDIA, ANCHO_MEDIA * img.height / img.width, 20);
+        img.src = op.imagen;
+      }
+    });
+    med.addEventListener('click', (e) => { e.stopPropagation(); cerrarPaneles(); });
+  }
+  cont.addEventListener('loaded', () => colocarMirandoAlCentro(cont, dir, hayMedia ? 3.4 : 3));
 }
 
-// ---------- Candado / teclado ----------
-function mostrarTeclado(dir) {
+// ---------- Reto: pregunta tipo test ----------
+function mezclar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function abrirReto(dir) {
+  if (retoSuperado) return mostrarContrasena(dir);
+  const resta = Math.ceil((bloqueadoHasta - Date.now()) / 1000);
+  if (resta > 0) {
+    return mostrarPanel(dir, 'Terminal bloqueado', `Repasad las etiquetas de la planta. Podréis volver a intentarlo en ${resta} segundos.`, { color: '#d93a3a' });
+  }
+  let n; do { n = Math.floor(Math.random() * PREGUNTAS.length); } while (PREGUNTAS.length > 1 && n === ultimaPregunta);
+  ultimaPregunta = n;
+  const q = PREGUNTAS[n];
   cerrarPaneles();
-  tecleado = '';
-  const cont = document.createElement('a-entity');
-  document.getElementById('paneles').appendChild(cont);
-  cont.addEventListener('loaded', () => colocarMirandoAlCentro(cont, dir, 2.6));
+  const cont = hijo(document.getElementById('paneles'));
+  const lienzo = canvasPanel('Terminal de la sala de control', 'Para obtener la contraseña, responded correctamente:\n\n' + q.p, { pie: null });
+  const ANCHO = 2.2, altoTexto = ANCHO * lienzo.height / lienzo.width;
+  const ALTO_BOTON = 0.22, HUECO = 0.05;
+  const opciones = mezclar(q.o);
+  const total = altoTexto + opciones.length * (ALTO_BOTON + HUECO);
 
-  const pantalla = document.createElement('a-entity');
-  cont.appendChild(pantalla);
-  pantalla.addEventListener('loaded', () => { planoCanvas(pantalla, canvasPantalla(''), 2.1, 20); pantalla.object3D.position.set(0, 0.62, 0); });
-  const refrescar = (estado) => planoCanvas(pantalla, canvasPantalla(tecleado, estado), 2.1, 20);
-
-  const filas = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
-  const T = 0.19, G = 0.02;
-  filas.forEach((fila, i) => {
-    const n = fila.length;
-    [...fila].forEach((letra, j) => {
-      crearTecla(cont, letra, 1, (j - (n - 1) / 2) * (T + G), 0.3 - i * (T + G), () => {
-        if (tecleado.length < 16) { tecleado += letra; refrescar(); }
-      });
+  const txt = hijo(cont);
+  txt.addEventListener('loaded', () => { planoCanvas(txt, lienzo, ANCHO, 20); txt.object3D.position.set(0, total / 2 - altoTexto / 2, 0); });
+  opciones.forEach((op, i) => {
+    const b = hijo(cont, true);
+    const letra = 'ABCD'[i];
+    b.addEventListener('loaded', () => {
+      planoCanvas(b, canvasBoton(`${letra})  ${op}`), 2.0, 21);
+      b.object3D.position.set(0, total / 2 - altoTexto - HUECO - ALTO_BOTON / 2 - i * (ALTO_BOTON + HUECO), 0.01);
+    });
+    hover(b, 1.04);
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (op === q.o[0]) {
+        retoSuperado = true;
+        pintarHotspots();
+        mostrarContrasena(dir);
+      } else {
+        bloqueadoHasta = Date.now() + ESPERA_FALLO * 1000;
+        mostrarPanel(dir, 'Respuesta incorrecta', `Repasad las etiquetas de la planta. Podréis volver a intentarlo en ${ESPERA_FALLO} segundos (con otra pregunta).`, { color: '#d93a3a' });
+      }
     });
   });
-  const yAcc = 0.3 - 4 * (T + G);
-  crearTecla(cont, 'BORRAR', 3, -0.75, yAcc, () => { tecleado = tecleado.slice(0, -1); refrescar(); }, '#5b4a1a');
-  crearTecla(cont, 'CERRAR', 3, 0, yAcc, () => cerrarPaneles(), '#3a3f48');
-  crearTecla(cont, 'OK', 3, 0.75, yAcc, () => {
-    if (tecleado.toUpperCase() === CONTRASENA) { arrancarPlanta(dir); }
-    else { refrescar('error'); tecleado = ''; setTimeout(() => refrescar(), 1500); }
-  }, '#1f7a46');
+  cont.addEventListener('loaded', () => colocarMirandoAlCentro(cont, dir, 3));
 }
-function crearTecla(padre, txt, ancho, x, y, accion, color) {
-  const el = document.createElement('a-entity');
-  el.classList.add('clickable');
-  padre.appendChild(el);
-  el.addEventListener('loaded', () => {
-    planoCanvas(el, canvasTecla(txt, ancho, color), 0.19 * ancho + (ancho - 1) * 0.02, 21);
-    el.object3D.position.set(x, y, 0.01);
-  });
-  el.addEventListener('mouseenter', () => el.object3D.scale.setScalar(1.12));
-  el.addEventListener('mouseleave', () => el.object3D.scale.setScalar(1));
-  el.addEventListener('click', (e) => { e.stopPropagation(); accion(); });
-}
-function arrancarPlanta(dir) {
-  plantaArrancada = true;
-  pintarHotspots();
-  mostrarPanel(dir, '¡Contraseña correcta!',
-    'La planta de bioetanol está en marcha. Habéis completado el reto.\n\nRecordad el proceso: grano → molienda → licuefacción y sacarificación → fermentación → destilación → deshidratación → bioetanol. Y los subproductos: CO₂ y DDGS.',
-    null, 'Pulsa sobre este panel para cerrarlo');
+function mostrarContrasena(dir) {
+  mostrarPanel(dir, '¡Respuesta correcta!', 'Contraseña: ' + CONTRASENA + '\nApuntadla y continuad con el escape room.', { color: '#1fae5b', grande: true });
 }
 
 // ---------- Hotspots ----------
@@ -344,29 +377,23 @@ function pintarHotspots() {
   while (cont.firstChild) cont.removeChild(cont.firstChild);
   ZONAS[zonaActual].hotspots.forEach((h) => {
     const dir = direccion(h.u, h.v);
-    const el = document.createElement('a-entity');
-    cont.appendChild(el);
-    const icono = document.createElement('a-entity');
-    icono.classList.add('clickable');
-    el.appendChild(icono);
-    const etiqueta = document.createElement('a-entity');
-    el.appendChild(etiqueta);
+    const el = hijo(cont);
+    const icono = hijo(el, true);
+    const etiqueta = hijo(el);
     el.addEventListener('loaded', () => colocarMirandoAlCentro(el, dir, R_HOTSPOT));
-    icono.addEventListener('loaded', () => planoCanvas(icono, canvasIcono(h.tipo, plantaArrancada), 0.9));
+    icono.addEventListener('loaded', () => planoCanvas(icono, canvasIcono(h.tipo, retoSuperado), 0.9));
     etiqueta.addEventListener('loaded', () => {
       const c = canvasEtiqueta(h.titulo);
       planoCanvas(etiqueta, c, c.width / 76 * 0.32);
       etiqueta.object3D.position.set(0, 0.72, 0);
     });
-    efectoHover(icono);
+    hover(icono);
     icono.addEventListener('click', (e) => {
       e.stopPropagation();
       const dirPanel = direccion(h.u, 0.48); // a la altura de los ojos
-      if (h.tipo === 'info') mostrarPanel(dirPanel, h.titulo, h.texto, h.secreto);
+      if (h.tipo === 'info') mostrarPanel(dirPanel, h.titulo, h.texto, { imagen: h.imagen, video: h.video });
       else if (h.tipo === 'nav') irA(h.destino);
-      else if (h.tipo === 'candado') {
-        if (plantaArrancada) arrancarPlanta(dirPanel); else mostrarTeclado(dirPanel);
-      }
+      else if (h.tipo === 'reto') abrirReto(dirPanel);
     });
   });
 }
@@ -374,14 +401,14 @@ function pintarHotspots() {
 function irA(id, primeraVez) {
   zonaActual = id;
   cerrarPaneles();
-  const cielo = document.getElementById('cielo');
-  cielo.setAttribute('material', 'src', ZONAS[id].img);
+  document.getElementById('cielo').setAttribute('material', 'src', ZONAS[id].img);
   pintarHotspots();
   orientarVista(ZONAS[id].vistaInicial);
+  const dir = direccion(ZONAS[id].vistaInicial, 0.5);
   if (primeraVez) {
-    mostrarPanel(direccion(ZONAS[id].vistaInicial, 0.5), INTRO.titulo, INTRO.texto, null, INTRO.pie);
+    mostrarPanel(dir, INTRO.titulo, INTRO.texto, { pie: INTRO.pie });
   } else {
-    mostrarPanel(direccion(ZONAS[id].vistaInicial, 0.5), ZONAS[id].nombre, '', null, 'Pulsa sobre este panel para cerrarlo');
+    mostrarPanel(dir, ZONAS[id].nombre, '', {});
     const aviso = document.getElementById('paneles').firstChild;
     setTimeout(() => { if (aviso && aviso.parentNode) cerrarPaneles(); }, 2500);
   }
